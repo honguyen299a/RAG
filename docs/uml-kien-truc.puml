@@ -1,0 +1,46 @@
+@startuml
+title Tổng quan kiến trúc và các luồng hoạt động
+left to right direction
+actor "Khách / Sinh viên" as Student
+actor "Quản trị viên" as Admin
+rectangle "Frontend Angular" as FE
+rectangle "FastAPI" as API
+component "Xác thực JWT" as Auth
+component "Nạp tài liệu\nextract → clean → chunk" as Ingest
+component "Hỏi đáp kho\nRAG + retrieval" as RAG
+component "Hỏi tệp cá nhân\ntạm thời + OCR" as Private
+component "BGE-M3\nDense + Sparse" as Emb
+component "BGE Reranker\ntùy chọn" as Rank
+component "LLM\nOllama hoặc Gemini" as LLM
+database "MySQL\ntài khoản, metadata, lịch sử" as DB
+database "Qdrant\nvector và chunk" as Q
+folder "Tệp quản trị" as Files
+Student --> FE : hỏi / đăng nhập / lịch sử
+Admin --> FE : đăng nhập / quản lý tài liệu
+FE --> API : HTTP
+API --> Auth : xác thực, phân quyền
+Auth --> DB
+API --> Ingest : upload tài liệu quản trị
+Ingest --> Files : lưu file
+Ingest --> DB : metadata, trạng thái, chunk
+Ingest --> Emb : mã hóa chunk
+Ingest --> Q : lập chỉ mục
+API --> RAG : câu hỏi văn bản
+RAG --> DB : lọc tài liệu hiệu lực
+RAG --> Emb : mã hóa câu hỏi
+RAG --> Q : tìm hybrid / RRF
+RAG --> Rank : xếp hạng lại
+RAG --> LLM : câu hỏi + ngữ cảnh
+API --> Private : sinh viên gửi PDF / ảnh
+Private --> Emb : mã hóa và xếp hạng trong RAM
+Private --> LLM : Ollama local
+API --> DB : lịch sử / phản hồi
+note bottom of Private
+  File tạm được dọn; không lập chỉ mục vào Qdrant.
+  Lịch sử câu hỏi và câu trả lời có thể được lưu.
+end note
+note bottom of Ingest
+  UPLOADED → PROCESSING → READY / FAILED
+  Xử lý nền sau HTTP 202.
+end note
+@enduml

@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment variables (QUAN TRỌNG: không commit!)
+.env
+.env.local
+.env.*.local
+
+# Data directories (tài liệu upload và chunk gỡ lỗi)
+data/uploads/*
+data/processed/*
+data/chunks/*
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+!data/chunks/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Alembic (giữ migrations, bỏ pycache)
+backend/alembic/versions/__pycache__/
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/*.js.map
+
+# Docker volumes (nếu mount local)
+mysql_data/
+qdrant_data/
+
+# Eval reports (có thể lớn)
+eval/reports/*.csv
+eval/reports/*.json
+
+# Model cache (HuggingFace)
+.cache/
+data/model-cache/
+
