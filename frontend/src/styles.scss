@@ -1,17 +1,17 @@
 @import '@angular/material/prebuilt-themes/indigo-pink.css';
 
 :root {
-  --primary: #0f766e;
-  --primary-hover: #0d9488;
-  --primary-light: #f0fdfa;
-  --primary-border: #ccfbf1;
-  --primary-glow: rgba(15, 118, 110, 0.15);
-  --accent: #16a34a;
-  --accent-light: #f0fdf4;
+  --primary: #163666;
+  --primary-hover: #265db1;
+  --primary-light: #f1f6ff;
+  --primary-border: #d5e5fa;
+  --primary-glow: rgba(22,54,102, 0.15);
+  --accent: #087db8;
+  --accent-light: #f1f7ff;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
   --surface-card: rgba(255, 255, 255, 0.95);
-  --bg-main: #f8faf9;
+  --bg-main: #f6f8fc;
   --border-subtle: #e2e8f0;
   --border-medium: #cbd5e1;
   --text-main: #0f172a;
@@ -21,9 +21,9 @@
   --error: #e11d48;
   --error-bg: #fff1f2;
   --error-border: #fecdd3;
-  --success: #15803d;
-  --success-bg: #f0fdf4;
-  --success-border: #bbf7d0;
+  --success: #205498;
+  --success-bg: #f1f7ff;
+  --success-border: #c4def9;
   --warning: #b45309;
   --warning-bg: #fefce8;
   --warning-border: #fef08a;
@@ -54,8 +54,8 @@ body {
   font-family: var(--font-family);
   background-color: var(--bg-main);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(15, 118, 110, 0.04) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(22, 163, 74, 0.03) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(22,54,102, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(8,125,184, 0.03) 0px, transparent 50%);
   background-attachment: fixed;
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
@@ -63,8 +63,8 @@ body {
 }
 
 ::selection {
-  background: #ccfbf1;
-  color: #0f766e;
+  background: #d5e5fa;
+  color: #163666;
 }
 
 button, input, textarea, select {
@@ -112,4 +112,44 @@ button, input, textarea, select {
 .mat-mdc-button-base {
   letter-spacing: 0.1px !important;
   font-weight: 600 !important;
+}
+
+.qnu-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.admin-page .mat-mdc-form-field {
+  min-width: 0;
+  --mat-form-field-outlined-container-shape: 12px;
+}
+.admin-page .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background-color: #f8fbff !important;
+}
+.admin-page .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  background-color: white !important;
+  box-shadow: 0 0 0 3px rgba(38, 93, 177, .12);
+}
+.admin-page .calendar-button {
+  color: #205498;
+}
+.qnu-calendar {
+  border: 1px solid #d5e5fa;
+  border-radius: 18px !important;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(22, 54, 102, .2) !important;
+}
+.qnu-calendar .mat-calendar-header {
+  background: #eff6ff;
+  color: #163666;
+}
+.qnu-calendar .mat-calendar-body-selected {
+  background-color: #205498;
+  color: #fff;
+}
+.admin-page input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
 }

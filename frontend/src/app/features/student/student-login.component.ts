@@ -15,9 +15,7 @@ import { AuthService } from '../../core/auth.service';
     <section class="wrap">
       <div class="login-card">
         <div class="card-top">
-          <div class="student-mark">
-            <mat-icon>school</mat-icon>
-          </div>
+          <div class="student-mark"><img class="qnu-logo" src="assets/logoQNU.png" alt=""></div>
           <div class="eyebrow-badge">
             <span class="badge-dot"></span>
             <span>QUY CHẾ SINH VIÊN</span>
@@ -55,7 +53,7 @@ import { AuthService } from '../../core/auth.service';
             type="submit" 
             [disabled]="form.invalid || loading()">
             <span>{{ loading() ? 'Đang xác thực thông tin…' : 'Đăng nhập' }}</span>
-            <mat-icon>arrow_forward</mat-icon>
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
           </button>
         </form>
 
@@ -75,7 +73,7 @@ import { AuthService } from '../../core/auth.service';
       display: grid;
       place-items: center;
       padding: 40px 20px;
-      background: radial-gradient(ellipse at 50% 15%, rgba(16, 185, 129, 0.07), transparent 65%);
+      background: radial-gradient(ellipse at 50% 15%, rgba(38,93,177, 0.07), transparent 65%);
     }
     .login-card {
       width: min(100%, 450px);
@@ -93,33 +91,21 @@ import { AuthService } from '../../core/auth.service';
       margin-bottom: 28px;
     }
     .student-mark {
-      width: 56px;
-      height: 56px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-      border: 1px solid #a7f3d0;
-      border-radius: 16px;
-      color: #059669;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+      width: 80px;
+      height: 80px;
       margin-bottom: 16px;
-    }
-    .student-mark mat-icon {
-      font-size: 28px;
-      width: 28px;
-      height: 28px;
     }
     .eyebrow-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 12px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: #f1f7ff;
+      border: 1px solid #c4def9;
       border-radius: 9999px;
       font-size: 11px;
       font-weight: 700;
-      color: #15803d;
+      color: #205498;
       letter-spacing: 0.8px;
       margin-bottom: 12px;
     }
@@ -127,7 +113,7 @@ import { AuthService } from '../../core/auth.service';
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #16a34a;
+      background: #087db8;
     }
     h1 {
       font-size: 26px;
@@ -177,20 +163,20 @@ import { AuthService } from '../../core/auth.service';
       width: 100%;
       height: 48px !important;
       border-radius: 14px !important;
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+      background: linear-gradient(135deg, #163666 0%, #12305c 100%) !important;
       color: #ffffff !important;
       font-size: 14.5px !important;
       font-weight: 600 !important;
-      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25) !important;
+      box-shadow: 0 4px 14px rgba(22,54,102, 0.25) !important;
       display: flex !important;
       align-items: center !important;
-      justify-content: space-between !important;
+      justify-content: center !important;
       padding: 0 20px !important;
       margin-top: 6px;
       transition: all 0.2s ease !important;
     }
     .submit-btn:hover:not([disabled]) {
-      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.35) !important;
+      box-shadow: 0 6px 18px rgba(22,54,102, 0.35) !important;
       transform: translateY(-1px);
     }
     .submit-btn mat-icon {
@@ -213,12 +199,12 @@ import { AuthService } from '../../core/auth.service';
       transition: color 0.15s ease;
     }
     .back-link:hover {
-      color: #0f766e;
+      color: #163666;
     }
     .register-link { margin: 0 0 16px; font-size: 13px; color: #64748b; }
-    .register-link a { color: #0f766e; font-weight: 600; }
-    .success-alert { margin: 0; padding: 12px; border-radius: 12px; color: #15803d;
-      background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 13px; }
+    .register-link a { color: #163666; font-weight: 600; }
+    .success-alert { margin: 0; padding: 12px; border-radius: 12px; color: #205498;
+      background: #f1f7ff; border: 1px solid #c4def9; font-size: 13px; }
     .back-link mat-icon {
       font-size: 16px;
       width: 16px;

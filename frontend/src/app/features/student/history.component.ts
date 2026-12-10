@@ -99,7 +99,7 @@ import { ApiService, HistoryItem } from '../../core/api.service';
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #0f766e;
+      color: #163666;
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 600;
@@ -125,12 +125,12 @@ import { ApiService, HistoryItem } from '../../core/api.service';
       align-items: center;
       gap: 6px;
       padding: 4px 12px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: #f1f7ff;
+      border: 1px solid #c4def9;
       border-radius: 9999px;
       font-size: 11px;
       font-weight: 700;
-      color: #15803d;
+      color: #205498;
       letter-spacing: 0.8px;
       margin-bottom: 10px;
     }
@@ -184,9 +184,9 @@ import { ApiService, HistoryItem } from '../../core/api.service';
       width: 60px;
       height: 60px;
       border-radius: 18px;
-      background: #ecfdf5;
-      color: #059669;
-      border: 1px solid #a7f3d0;
+      background: #eff6ff;
+      color: #205498;
+      border: 1px solid #bbd5f6;
       display: grid;
       place-items: center;
     }
@@ -211,7 +211,7 @@ import { ApiService, HistoryItem } from '../../core/api.service';
     .start-btn {
       margin-top: 8px;
       border-radius: 9999px !important;
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+      background: linear-gradient(135deg, #163666 0%, #12305c 100%) !important;
       color: #ffffff !important;
       font-weight: 600 !important;
       padding: 0 20px !important;
@@ -274,8 +274,8 @@ import { ApiService, HistoryItem } from '../../core/api.service';
       color: #475569;
     }
     .role-badge.bot {
-      background: #f0fdf4;
-      color: #15803d;
+      background: #f1f7ff;
+      color: #205498;
     }
     .role-badge mat-icon {
       font-size: 13px;

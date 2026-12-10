@@ -46,7 +46,8 @@ class DocumentService:
         self.vector_store = vector_store or QdrantVectorRepository(self.settings)
         self.session_factory = session_factory
 
-    def queue_upload(self, db: Session, metadata: DocumentMetadata, filename: str, content: bytes) -> Document:
+    def queue_upload(self, db: Session, metadata: DocumentMetadata, filename: str, content: bytes,
+                     *, uploaded_by: str | None = None) -> Document:
         """Kiểm tra file, lưu dưới tên ngẫu nhiên và tạo bản ghi UPLOADED."""
         suffix = Path(filename).suffix.lower()
         if suffix not in {".pdf", ".docx"}:
@@ -70,6 +71,7 @@ class DocumentService:
         stored_path.write_bytes(content)
         document = Document(
             document_id=document_id, title=metadata.title, type=suffix[1:].upper(),
+            uploaded_by=uploaded_by,
             version=metadata.version, issue_date=metadata.issue_date,
             effective_from=metadata.effective_from, effective_to=metadata.effective_to,
             effective_status="ACTIVE", processing_status="UPLOADED",
@@ -179,8 +181,21 @@ class DocumentService:
             raise NotFoundError("Không tìm thấy văn bản được thay thế.")
         proposed_from = changes.get("effective_from", document.effective_from)
         proposed_to = changes.get("effective_to", document.effective_to)
+        if (
+            "effective_status" not in changes
+            and document.effective_status == "EXPIRED"
+            and ("effective_from" in changes or "effective_to" in changes)
+            and proposed_from and (not proposed_to or proposed_to >= date.today())
+        ):
+            changes["effective_status"] = "ACTIVE"
         if proposed_from and proposed_to and proposed_to < proposed_from:
             raise ConflictError("Ngày hết hiệu lực phải sau hoặc bằng ngày hiệu lực.")
+        if "effective_status" in changes and changes["effective_status"] is None:
+            raise ConflictError("Trạng thái hiệu lực không được để trống.")
+        if changes.get("effective_status") == "ACTIVE" and (
+            not proposed_from or (proposed_to and proposed_to < date.today())
+        ):
+            raise ConflictError("Chọn ngày bắt đầu và ngày hết hiệu lực từ hôm nay trở đi để kích hoạt văn bản.")
         cursor = old_document
         while cursor is not None:
             if cursor.document_id == document_id:
@@ -193,7 +208,13 @@ class DocumentService:
         old_title = document.title
         title_changed = "title" in changes and changes["title"] != old_title
         payload_changed = False
+        old_status = document.effective_status
+        status_changed = "effective_status" in changes and changes["effective_status"] != old_status
+        active_payload_changed = False
         try:
+            if status_changed and document.processing_status == "READY":
+                self.vector_store.set_document_active(document_id, changes["effective_status"] == "ACTIVE")
+                active_payload_changed = True
             if title_changed and document.processing_status == "READY":
                 self.vector_store.set_document_payload(document_id, {"source_title": changes["title"]})
                 payload_changed = True
@@ -205,6 +226,8 @@ class DocumentService:
             return document
         except Exception:
             db.rollback()
+            if active_payload_changed:
+                self.vector_store.set_document_active(document_id, old_status == "ACTIVE")
             if payload_changed:
                 self.vector_store.set_document_payload(document_id, {"source_title": old_title})
             if deactivated_old:

@@ -224,6 +224,8 @@ def create_app() -> FastAPI:
     app.include_router(history_router)
     app.include_router(feedback_router)
     app.include_router(student_files_router)
+    from app.api.reference_documents import router as reference_documents_router
+    app.include_router(reference_documents_router)
 
     # Các router sẽ được thêm ở giai đoạn sau
 

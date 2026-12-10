@@ -19,7 +19,7 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "styles": ["src/styles.scss"],
-            "assets": [],
+            "assets": ["src/assets"],
             "optimization": {
               "fonts": false
             }

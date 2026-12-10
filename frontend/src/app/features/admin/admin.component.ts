@@ -1,10 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -13,7 +15,8 @@ import { AuthService } from '../../core/auth.service';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule],
+  providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: "vi-VN" }],
+  imports: [MatDatepickerModule, CommonModule, RouterLink, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressSpinnerModule],
   template: `
     <main class="admin-page">
       <!-- Admin Page Header -->
@@ -23,8 +26,7 @@ import { AuthService } from '../../core/auth.service';
             <span class="badge-dot"></span>
             <span>HỆ THỐNG QUẢN TRỊ TRI THỨC</span>
           </div>
-          <h1>Thư viện Văn bản Quy chế</h1>
-          <p class="subheading">Tải lên, quản lý và kiểm tra trạng thái các văn bản làm căn cứ trích xuất cho hệ thống RAG.</p>
+          <h1>{{ uploadPage ? 'Tải tài liệu lên' : 'Quản lý tài liệu' }}</h1>
         </div>
         <div class="heading-actions">
           <button mat-stroked-button class="logout-btn" (click)="logout()">
@@ -44,7 +46,7 @@ import { AuthService } from '../../core/auth.service';
         </div>
       }
       @if (notice()) {
-        <div class="banner success">
+        <div class="banner success" role="status">
           <mat-icon>check_circle</mat-icon>
           <div class="banner-body">
             <strong>Thành công</strong>
@@ -55,6 +57,7 @@ import { AuthService } from '../../core/auth.service';
 
       <!-- Main Content Grid -->
       <section class="content-grid">
+        @if (uploadPage) {
         <!-- Upload Card -->
         <div class="card-panel upload-card">
           <div class="card-heading">
@@ -65,9 +68,9 @@ import { AuthService } from '../../core/auth.service';
             </div>
           </div>
 
-          <form [formGroup]="form" (ngSubmit)="upload()">
+          <form [formGroup]="form" (ngSubmit)="upload(successDialog)">
             <mat-form-field appearance="outline" class="full">
-              <mat-label>Tên văn bản quy chế *</mat-label>
+              <mat-label>Tên văn bản quy chế</mat-label>
               <input matInput formControlName="title" placeholder="VD: Quy chế đào tạo trình độ đại học chính quy">
             </mat-form-field>
 
@@ -85,17 +88,17 @@ import { AuthService } from '../../core/auth.service';
             <div class="two-col">
               <mat-form-field appearance="outline">
                 <mat-label>Ngày ban hành</mat-label>
-                <input matInput type="date" formControlName="issue_date">
+                <input matInput [matDatepicker]="dateissuedate0" formControlName="issue_date" readonly placeholder="Chọn ngày" (dateChange)="setDate(form.controls.issue_date, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateissuedate0"></mat-datepicker-toggle><mat-datepicker #dateissuedate0 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="form.controls.issue_date.setValue(''); dateissuedate0.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker>
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Ngày bắt đầu hiệu lực</mat-label>
-                <input matInput type="date" formControlName="effective_from">
+                <input matInput [matDatepicker]="dateeffectivefrom0" formControlName="effective_from" readonly placeholder="Chọn ngày" (dateChange)="setDate(form.controls.effective_from, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateeffectivefrom0"></mat-datepicker-toggle><mat-datepicker #dateeffectivefrom0 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="form.controls.effective_from.setValue(''); dateeffectivefrom0.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker>
               </mat-form-field>
             </div>
 
             <mat-form-field appearance="outline" class="full">
               <mat-label>Ngày hết hiệu lực (nếu có)</mat-label>
-              <input matInput type="date" formControlName="effective_to">
+              <input matInput [matDatepicker]="dateeffectiveto0" formControlName="effective_to" readonly placeholder="Chọn ngày" (dateChange)="setDate(form.controls.effective_to, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateeffectiveto0"></mat-datepicker-toggle><mat-datepicker #dateeffectiveto0 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="form.controls.effective_to.setValue(''); dateeffectiveto0.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full">
@@ -131,7 +134,7 @@ import { AuthService } from '../../core/auth.service';
           </form>
         </div>
 
-        <!-- Library Card -->
+        } @else {
         <div class="card-panel library-card">
           <div class="library-heading">
             <div>
@@ -154,7 +157,7 @@ import { AuthService } from '../../core/auth.service';
             <div class="empty-state">
               <div class="empty-icon"><mat-icon>folder_open</mat-icon></div>
               <h3>Chưa có tài liệu nào</h3>
-              <p>Kho lưu trữ hiện đang trống. Hãy dùng biểu mẫu bên trái để tải lên văn bản quy chế đầu tiên.</p>
+              <a routerLink="/admin/upload">Tải văn bản đầu tiên lên</a>
             </div>
           }
 
@@ -164,6 +167,7 @@ import { AuthService } from '../../core/auth.service';
                 <thead>
                   <tr>
                     <th>VĂN BẢN QUY CHẾ</th>
+                    <th>LỊCH SỬ TẢI LÊN</th>
                     <th>HIỆU LỰC</th>
                     <th>TRẠNG THÁI XỬ LÝ</th>
                     <th class="text-right">THAO TÁC</th>
@@ -171,6 +175,7 @@ import { AuthService } from '../../core/auth.service';
                 </thead>
                 <tbody>
                   @for (doc of documents(); track doc.document_id) {
+                    @let state = documentState(doc);
                     <tr>
                       <td>
                         <div class="doc-cell">
@@ -191,20 +196,23 @@ import { AuthService } from '../../core/auth.service';
 
                       <td class="date-cell">
                         <div class="date-info">
+                          <span>{{ doc.created_at ? ((doc.created_at + 'Z') | date:'dd/MM/yyyy HH:mm':'+0700') : 'Chưa ghi nhận' }}</span>
+                          <span>{{ doc.uploaded_by || 'Chưa ghi nhận tài khoản' }}</span>
+                        </div>
+                      </td>
+                      <td class="date-cell">
+                        <div class="date-info">
                           <span class="date-main">{{ doc.effective_from || 'Chưa thiết lập' }}</span>
-                          <span class="validity-status" [class.active]="doc.effective_status === 'ACTIVE'">
-                            {{ doc.effective_to ? 'Đến ' + doc.effective_to : (doc.effective_status === 'ACTIVE' ? 'Đang hiệu lực' : 'Hết hiệu lực') }}
+                          <span class="validity-status" [class.active]="state !== 'expired'" [class.expired]="state === 'expired'">
+                            {{ doc.effective_to ? 'Đến ' + doc.effective_to : (state === 'expired' ? 'Hết hiệu lực' : 'Không có ngày kết thúc') }}
                           </span>
                         </div>
                       </td>
 
                       <td>
-                        <span class="state-badge" 
-                          [class.ready]="doc.processing_status === 'READY'" 
-                          [class.failed]="doc.processing_status === 'FAILED'"
-                          [class.processing]="doc.processing_status === 'PROCESSING'">
+                        <span class="state-badge" [ngClass]="state">
                           <span class="state-dot"></span>
-                          {{ doc.processing_status === 'READY' ? 'Sẵn sàng tra cứu' : doc.processing_status === 'FAILED' ? 'Lỗi xử lý' : doc.processing_status === 'PROCESSING' ? 'Đang phân tích' : 'Đã tải lên' }}
+                          {{ stateLabels[state] }}
                         </span>
                       </td>
 
@@ -213,7 +221,7 @@ import { AuthService } from '../../core/auth.service';
                           <button mat-icon-button class="action-btn edit" aria-label="Chỉnh sửa thông tin văn bản" (click)="openEdit(doc)" title="Chỉnh sửa thông tin">
                             <mat-icon>edit</mat-icon>
                           </button>
-                          <button mat-icon-button class="action-btn disable" aria-label="Vô hiệu hóa" [disabled]="doc.effective_status !== 'ACTIVE'" (click)="deactivate(doc)" title="Vô hiệu hóa">
+                          <button mat-icon-button class="action-btn disable" aria-label="Vô hiệu hóa" [disabled]="doc.effective_status !== 'ACTIVE' || deactivating()" (click)="toDeactivate.set(doc); confirmDialog.showModal()" title="Vô hiệu hóa">
                             <mat-icon>block</mat-icon>
                           </button>
                         </div>
@@ -230,6 +238,7 @@ import { AuthService } from '../../core/auth.service';
             <span>Trạng thái xử lý (READY/PROCESSING) và trạng thái hiệu lực pháp lý được quản lý độc lập.</span>
           </div>
         </div>
+        }
       </section>
       @if (editing(); as document) {
         <div class="edit-backdrop" (click)="closeEdit()">
@@ -244,20 +253,46 @@ import { AuthService } from '../../core/auth.service';
                 <mat-form-field appearance="outline"><mat-label>Cơ quan ban hành</mat-label><input matInput formControlName="issuing_authority" maxlength="255"></mat-form-field>
               </div>
               <div class="two-col">
-                <mat-form-field appearance="outline"><mat-label>Ngày ban hành</mat-label><input matInput type="date" formControlName="issue_date"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Ngày bắt đầu hiệu lực</mat-label><input matInput type="date" formControlName="effective_from"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Ngày ban hành</mat-label><input matInput [matDatepicker]="dateissuedate1" formControlName="issue_date" readonly placeholder="Chọn ngày" (dateChange)="setDate(editForm.controls.issue_date, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateissuedate1"></mat-datepicker-toggle><mat-datepicker #dateissuedate1 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="editForm.controls.issue_date.setValue(''); dateissuedate1.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Ngày bắt đầu hiệu lực</mat-label><input matInput [matDatepicker]="dateeffectivefrom1" formControlName="effective_from" readonly placeholder="Chọn ngày" (dateChange)="setDate(editForm.controls.effective_from, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateeffectivefrom1"></mat-datepicker-toggle><mat-datepicker #dateeffectivefrom1 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="editForm.controls.effective_from.setValue(''); dateeffectivefrom1.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker></mat-form-field>
               </div>
-              <mat-form-field appearance="outline" class="full"><mat-label>Ngày hết hiệu lực (nếu có)</mat-label><input matInput type="date" formControlName="effective_to"></mat-form-field>
+              <mat-form-field appearance="outline" class="full"><mat-label>Ngày hết hiệu lực (nếu có)</mat-label><input matInput [matDatepicker]="dateeffectiveto1" formControlName="effective_to" readonly placeholder="Chọn ngày" (dateChange)="setDate(editForm.controls.effective_to, $event.value)"><mat-datepicker-toggle matSuffix [for]="dateeffectiveto1"></mat-datepicker-toggle><mat-datepicker #dateeffectiveto1 panelClass="qnu-calendar"><mat-datepicker-actions><button mat-button type="button" (click)="editForm.controls.effective_to.setValue(''); dateeffectiveto1.close()">Xóa ngày</button><button mat-flat-button matDatepickerApply>Chọn ngày</button></mat-datepicker-actions></mat-datepicker></mat-form-field>
               @if (editError()) { <p class="edit-error" role="alert">{{ editError() }}</p> }
-              <p class="edit-note">Chỉnh ngày không tự kích hoạt lại văn bản đã vô hiệu hóa.</p>
+              <p class="edit-note">Gia hạn văn bản hết hiệu lực sẽ kích hoạt lại văn bản theo thời hạn mới.</p>
               <div class="edit-actions"><button mat-stroked-button type="button" [disabled]="savingEdit()" (click)="closeEdit()">Hủy</button><button mat-flat-button class="edit-save" type="submit" [disabled]="savingEdit() || editForm.invalid">{{ savingEdit() ? 'Đang lưu…' : 'Lưu thay đổi' }}</button></div>
             </form>
           </section>
         </div>
       }
+      <dialog #successDialog class="confirm-dialog" aria-labelledby="upload-heading" aria-describedby="upload-message">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+        <h2 id="upload-heading">Tải tài liệu lên thành công</h2>
+        <p id="upload-message">Đã nhận “{{ uploadedTitle() }}”. Bạn có thể theo dõi tiến độ xử lý trong mục Quản lý tài liệu.</p>
+        <div class="confirm-actions">
+          <button mat-stroked-button type="button" autofocus (click)="successDialog.close()">Đóng</button>
+          <a mat-flat-button routerLink="/admin/manage" (click)="successDialog.close()">Quản lý tài liệu</a>
+        </div>
+      </dialog>
+      <dialog #confirmDialog class="confirm-dialog" aria-labelledby="confirm-heading" aria-describedby="confirm-message" (close)="toDeactivate.set(null)">
+        <mat-icon class="confirm-icon">block</mat-icon>
+        <h2 id="confirm-heading">Vô hiệu hóa văn bản?</h2>
+        <p id="confirm-message">“{{ toDeactivate()?.title }}” sẽ ngừng được dùng để trả lời câu hỏi và vẫn được lưu trong danh mục.</p>
+        <div class="confirm-actions">
+          <button mat-stroked-button type="button" autofocus (click)="confirmDialog.close()">Hủy</button>
+          <button mat-flat-button class="confirm-disable" type="button" (click)="deactivate(); confirmDialog.close()">Vô hiệu hóa</button>
+        </div>
+      </dialog>
     </main>
   `,
   styles: [`
+    .confirm-dialog { width: min(420px, calc(100% - 32px)); padding: 28px; border: 1px solid #dbe3ef; border-radius: 20px; color: #163666; box-shadow: 0 20px 70px #10294a33; }
+    .confirm-dialog::backdrop { background: rgba(15, 30, 54, .48); }
+    .success-icon { color: #167443; background: #ecfdf3; border-radius: 12px; padding: 10px; box-sizing: content-box; }
+    .confirm-icon { background: #fff1f2; color: #b42339; padding: 10px; box-sizing: content-box; border-radius: 12px; }
+    .confirm-dialog h2 { margin: 16px 0 8px; font-size: 20px; }
+    .confirm-dialog p { margin: 0; color: #475569; line-height: 1.6; overflow-wrap: anywhere; }
+    .confirm-actions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 10px; }
+    .confirm-actions .confirm-disable { background: #b42339; color: white; }
     .admin-page {
       max-width: 1320px;
       margin: 0 auto;
@@ -277,10 +312,10 @@ import { AuthService } from '../../core/auth.service';
       align-items: center;
       gap: 8px;
       padding: 5px 14px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: #f1f7ff;
+      border: 1px solid #c4def9;
       border-radius: 9999px;
-      color: #15803d;
+      color: #205498;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
@@ -289,7 +324,7 @@ import { AuthService } from '../../core/auth.service';
     .badge-dot {
       width: 7px;
       height: 7px;
-      background: #16a34a;
+      background: #087db8;
       border-radius: 50%;
     }
     .admin-heading h1 {
@@ -349,28 +384,32 @@ import { AuthService } from '../../core/auth.service';
       color: #e11d48;
     }
     .banner.success {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #14532d;
+      background: #f1f7ff;
+      border: 1px solid #c4def9;
+      color: #12305c;
     }
     .banner.success mat-icon {
-      color: #16a34a;
+      color: #087db8;
     }
 
     /* Content Grid */
     .content-grid {
       display: grid;
-      grid-template-columns: 390px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
     .card-panel {
+      width: 100%;
+      min-width: 0;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 24px;
       padding: 28px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
     }
+
+    .upload-card { max-width: 780px; justify-self: center; }
 
     /* Card Heading */
     .card-heading {
@@ -387,9 +426,9 @@ import { AuthService } from '../../core/auth.service';
       display: grid;
       place-items: center;
       border-radius: 12px;
-      background: #f0fdfa;
-      color: #0f766e;
-      border: 1px solid #ccfbf1;
+      background: #f1f6ff;
+      color: #163666;
+      border: 1px solid #d5e5fa;
       flex-shrink: 0;
     }
     .card-heading h2 {
@@ -410,7 +449,7 @@ import { AuthService } from '../../core/auth.service';
     }
     .two-col {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -426,12 +465,12 @@ import { AuthService } from '../../core/auth.service';
       transition: all 0.2s ease;
     }
     .file-picker:hover {
-      border-color: #0f766e;
-      background: #f0fdfa;
+      border-color: #163666;
+      background: #f1f6ff;
     }
     .file-picker.has-file {
-      border-color: #10b981;
-      background: #ecfdf5;
+      border-color: #087db8;
+      background: #eff6ff;
     }
     .file-picker input {
       position: absolute;
@@ -449,10 +488,10 @@ import { AuthService } from '../../core/auth.service';
       font-size: 28px;
       width: 28px;
       height: 28px;
-      color: #0f766e;
+      color: #163666;
     }
     .file-picker.has-file .file-picker-inner mat-icon {
-      color: #10b981;
+      color: #087db8;
     }
     .file-picker-text strong {
       display: block;
@@ -472,11 +511,11 @@ import { AuthService } from '../../core/auth.service';
       width: 100%;
       height: 46px !important;
       border-radius: 12px !important;
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+      background: linear-gradient(135deg, #163666 0%, #12305c 100%) !important;
       color: #ffffff !important;
       font-weight: 600 !important;
       font-size: 14px !important;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2) !important;
+      box-shadow: 0 4px 12px rgba(22,54,102, 0.2) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -515,8 +554,8 @@ import { AuthService } from '../../core/auth.service';
       border-radius: 9999px !important;
     }
     .refresh-btn:hover {
-      color: #0f766e !important;
-      background: #f0fdfa !important;
+      color: #163666 !important;
+      background: #f1f6ff !important;
     }
 
     /* Table */
@@ -528,7 +567,7 @@ import { AuthService } from '../../core/auth.service';
     .doc-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 650px;
+      min-width: 540px;
       text-align: left;
     }
     .doc-table th {
@@ -609,8 +648,8 @@ import { AuthService } from '../../core/auth.service';
       color: #64748b;
     }
     .version-tag {
-      background: #f0fdf4;
-      color: #16a34a;
+      background: #f1f7ff;
+      color: #087db8;
     }
 
     /* Date Cell */
@@ -629,7 +668,7 @@ import { AuthService } from '../../core/auth.service';
       color: #94a3b8;
     }
     .validity-status.active {
-      color: #16a34a;
+      color: #087db8;
       font-weight: 600;
     }
 
@@ -652,15 +691,19 @@ import { AuthService } from '../../core/auth.service';
       background: currentColor;
     }
     .state-badge.ready {
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
+      background: #ecfdf3;
+      color: #166534;
+      border: 1px solid #bbf7d0;
     }
+    .validity-status.expired { color: #be123c; }
+    .state-badge.expired,
     .state-badge.failed {
       background: #fff1f2;
       color: #be123c;
       border: 1px solid #fecdd3;
     }
+    .state-badge.waiting,
+    .state-badge.pending,
     .state-badge.processing {
       background: #fefce8;
       color: #b45309;
@@ -689,8 +732,8 @@ import { AuthService } from '../../core/auth.service';
       font-size: 18px;
     }
     .action-btn.edit:hover {
-      color: #0f766e !important;
-      background: #f0fdfa !important;
+      color: #163666 !important;
+      background: #f1f6ff !important;
     }
     .action-btn.disable:hover {
       color: #e11d48 !important;
@@ -703,7 +746,7 @@ import { AuthService } from '../../core/auth.service';
     .edit-heading p, .edit-note { margin: 0; color: #64748b; font-size: 13px; }
     .edit-error { color: #be123c; font-size: 13px; margin: 0 0 12px; }
     .edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-    .edit-save { background: #0f766e !important; color: #fff !important; }
+    .edit-save { background: #163666 !important; color: #fff !important; }
 
     /* States */
     .loading-state, .empty-state {
@@ -771,6 +814,7 @@ import { AuthService } from '../../core/auth.service';
         grid-template-columns: 1fr;
       }
       .card-panel {
+      min-width: 0;
         padding: 20px;
       }
     }
@@ -780,6 +824,7 @@ export class AdminComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly uploadPage = inject(ActivatedRoute).snapshot.data['uploadPage'] === true;
   private readonly fb = inject(FormBuilder);
   readonly documents = signal<DocumentItem[]>([]);
   readonly loading = signal(false);
@@ -801,7 +846,27 @@ export class AdminComponent implements OnInit {
     version: [''], issuing_authority: [''], issue_date: [''], effective_from: [''], effective_to: [''], replaces_document_id: [''],
   });
 
-  ngOnInit(): void { this.load(); }
+  setDate(control: { setValue(value: string): void }, date: Date | null): void {
+    control.setValue(date ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : '');
+  }
+
+  ngOnInit(): void { if (!this.uploadPage) this.load(); }
+
+  readonly stateLabels = {
+    ready: 'Sẵn sàng tra cứu', pending: 'Chờ xử lý', processing: 'Đang phân tích',
+    waiting: 'Chờ hiệu lực', expired: 'Hết hiệu lực', failed: 'Lỗi xử lý',
+  };
+
+  documentState(doc: DocumentItem): keyof typeof this.stateLabels {
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    if (doc.effective_status === 'EXPIRED' || (doc.effective_to && doc.effective_to < today)) return 'expired';
+    if (doc.processing_status === 'FAILED') return 'failed';
+    if (doc.processing_status === 'PROCESSING') return 'processing';
+    if (doc.processing_status !== 'READY') return 'pending';
+    if (!doc.effective_from || doc.effective_from > today) return 'waiting';
+    return 'ready';
+  }
 
   selectFile(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -814,15 +879,25 @@ export class AdminComponent implements OnInit {
     this.api.documents().subscribe({ next: (items) => { this.documents.set(items); this.loading.set(false); }, error: () => { this.loading.set(false); this.error.set('Không tải được danh sách. Hãy đăng nhập lại hoặc thử lại.'); } });
   }
 
-  upload(): void {
+  readonly uploadedTitle = signal('');
+
+  upload(successDialog: HTMLDialogElement): void {
     const file = this.selectedFile();
     if (this.form.invalid || !file) return;
     const data = new FormData();
     data.append('file', file);
     for (const [key, value] of Object.entries(this.form.getRawValue())) if (value) data.append(key, value);
     this.uploading.set(true); this.error.set(''); this.notice.set('');
+    const title = this.form.controls.title.value.trim();
     this.api.upload(data).subscribe({
-      next: (response) => { this.uploading.set(false); this.notice.set(`Đã nhận tài liệu ${response.document_id}. Đang xử lý nền.`); this.form.reset(); this.selectedFile.set(null); this.fileName.set(''); this.load(); },
+      next: () => {
+        this.uploading.set(false);
+        this.uploadedTitle.set(title);
+        this.form.reset();
+        this.selectedFile.set(null);
+        this.fileName.set('');
+        if (successDialog.isConnected) successDialog.showModal();
+      },
       error: (err: { error?: { message?: string } }) => { this.uploading.set(false); this.error.set(err.error?.message || 'Không tải lên được tài liệu.'); },
     });
   }
@@ -835,6 +910,11 @@ export class AdminComponent implements OnInit {
 
   closeEdit(): void { if (!this.savingEdit()) this.editing.set(null); }
 
+  private localToday(): string {
+    const date = new Date();
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  }
+
   saveEdit(): void {
     const document = this.editing();
     if (!document || this.savingEdit() || this.editForm.invalid) return;
@@ -843,6 +923,9 @@ export class AdminComponent implements OnInit {
     if (values.effective_from && values.effective_to && values.effective_to < values.effective_from) { this.editError.set('Ngày hết hiệu lực phải sau hoặc bằng ngày bắt đầu.'); return; }
     this.savingEdit.set(true); this.editError.set(''); this.notice.set('');
     this.api.updateDocument(document.document_id, {
+      ...(document.effective_status === 'EXPIRED' &&
+          values.effective_from && (!values.effective_to || values.effective_to >= this.localToday())
+          ? { effective_status: 'ACTIVE' } : {}),
       title: values.title.trim(), version: values.version.trim() || null,
       issuing_authority: values.issuing_authority.trim() || null, issue_date: values.issue_date || null,
       effective_from: values.effective_from || null, effective_to: values.effective_to || null,
@@ -852,9 +935,26 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  deactivate(document: DocumentItem): void {
-    if (!window.confirm(`Vô hiệu hóa “${document.title}”?`)) return;
-    this.api.deactivateDocument(document.document_id).subscribe({ next: () => { this.notice.set('Đã vô hiệu hóa văn bản.'); this.load(); }, error: () => this.error.set('Không vô hiệu hóa được văn bản.') });
+  readonly toDeactivate = signal<DocumentItem | null>(null);
+  readonly deactivating = signal(false);
+
+  deactivate(): void {
+    const document = this.toDeactivate();
+    if (!document || this.deactivating()) return;
+    this.deactivating.set(true);
+    this.notice.set('');
+    this.error.set('');
+    this.api.deactivateDocument(document.document_id).subscribe({
+      next: () => {
+        this.deactivating.set(false);
+        this.notice.set(`Đã vô hiệu hóa “${document.title}”.`);
+        this.load();
+      },
+      error: () => {
+        this.deactivating.set(false);
+        this.error.set('Chưa thể vô hiệu hóa văn bản. Bạn vui lòng thử lại.');
+      },
+    });
   }
 
   logout(): void { this.auth.logout(); void this.router.navigate(['/login']); }

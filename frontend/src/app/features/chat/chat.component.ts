@@ -8,17 +8,15 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ApiService, ChatAnswer } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { StudentFilesService } from '../../core/student-files.service';
 
 interface Message { question: string; result?: ChatAnswer; error?: string; }
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatIconModule, MatProgressSpinnerModule],
   template: `
     <section class="page-shell">
       <div class="chat-layout" #chatViewport>
@@ -106,7 +104,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
 
                       <div class="sources-grid">
                         @for (citation of result.citations; track citation.chunk_id) {
-                          <div class="source-card">
+                          <a class="source-card" [href]="api.referenceUrl(citation.document_id, citation.page_number)" target="_blank" rel="noopener" [attr.aria-label]="'Xem ' + citation.document_name + ' trang ' + (citation.page_number || 1)">
                             <span class="source-number">#{{ citation.rank }}</span>
                             <div class="source-details">
                               <strong class="source-doc-name" [title]="citation.document_name || 'Tài liệu quy chế'">
@@ -126,7 +124,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
                               </div>
                             </div>
                             <mat-icon class="external-icon">open_in_new</mat-icon>
-                          </div>
+                          </a>
                         }
                       </div>
                     </div>
@@ -145,7 +143,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
               </div>
               <div class="thinking-text">
                 <strong>Hệ thống đang xử lý...</strong>
-                <span>{{ selectedFile() ? 'Đang đọc phân tích tệp và tìm căn cứ trong quy chế…' : 'Đang truy xuất và đối chiếu văn bản quy chế đào tạo…' }}</span>
+                <span>Đang tìm và đối chiếu nội dung trong văn bản quy chế…</span>
               </div>
             </div>
           }
@@ -158,22 +156,6 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       <div class="composer-container">
         <form class="composer-form" (ngSubmit)="submit()">
           <div class="composer-input-wrapper">
-          @if (auth.isStudent()) {
-            @if (selectedFile(); as file) {
-              <div class="selected-file-chip">
-                <mat-icon class="file-icon">description</mat-icon>
-                <span class="file-name">{{ file.name }}</span>
-                <button mat-icon-button type="button" aria-label="Bỏ tệp" class="clear-file-btn" (click)="clearFile()">
-                  <mat-icon>close</mat-icon>
-                </button>
-              </div>
-            }
-            @if (fileError()) {
-              <span class="upload-error"><mat-icon>error</mat-icon> {{ fileError() }}</span>
-            }
-            @if (files.busy()) { <span>Đang tải tệp…</span> }
-            @if (files.error()) { <span class="upload-error" role="alert">{{ files.error() }}</span> }
-          }
             <textarea
               [(ngModel)]="question" 
               name="question" 
@@ -185,22 +167,13 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
             
             <div class="composer-actions">
               <div class="composer-left">
-                @if (auth.isStudent()) {
-                  <input #fileInput type="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="selectFile($event)">
-                  <input #imageInput type="file" hidden accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,image/png,image/jpeg,image/tiff,image/bmp" (change)="selectFile($event)">
-                  <button type="button" class="attach-plus" [matMenuTriggerFor]="attachmentMenu" [disabled]="loading() || files.busy()" aria-label="Thêm tệp hoặc ảnh" title="Thêm tệp hoặc ảnh"><mat-icon>add</mat-icon></button>
-                  <mat-menu #attachmentMenu="matMenu">
-                    <button mat-menu-item type="button" (click)="fileInput.click()"><mat-icon>description</mat-icon><span>Chọn tệp PDF hoặc Word</span></button>
-                    <button mat-menu-item type="button" (click)="imageInput.click()"><mat-icon>image</mat-icon><span>Chọn ảnh</span></button>
-                  </mat-menu>
-                }
                 <span class="char-count">{{ question.length }}/2000</span>
               </div>
               <button 
                 mat-flat-button 
                 class="send-btn" 
                 type="submit" 
-                [disabled]="loading() || files.busy() || historyLoading() || !!historyError() || question.trim().length < 2">
+                [disabled]="loading() || historyLoading() || !!historyError() || question.trim().length < 2">
                 <span>Tra cứu</span>
                 <mat-icon>arrow_upward</mat-icon>
               </button>
@@ -208,7 +181,6 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
           </div>
         </form>
 
-        @if (selectedFile()) { <p class="upload-privacy">Tệp được lưu riêng trong tài khoản và có thể xóa ở Tài liệu của tôi.</p> }
         <p class="disclaimer">Thông tin AI mang tính tham khảo. Vui lòng đối chiếu văn bản chính thức.</p>
       </div>
     </section>
@@ -249,10 +221,10 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       margin: auto 0;
     }
     .welcome-label { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
-      margin-bottom: 18px; border: 1px solid #bbf7d0; border-radius: 999px; background: #f0fdf4;
-      color: #15803d; font-size: 10px; font-weight: 700; letter-spacing: .5px; }
-    .welcome-label > span { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
-    .gradient-text { background: linear-gradient(110deg, #0f766e, #16a34a);
+      margin-bottom: 18px; border: 1px solid #c4def9; border-radius: 999px; background: #f1f7ff;
+      color: #205498; font-size: 10px; font-weight: 700; letter-spacing: .5px; }
+    .welcome-label > span { width: 6px; height: 6px; border-radius: 50%; background: #087db8; }
+    .gradient-text { background: linear-gradient(110deg, #163666, #087db8);
       background-clip: text; -webkit-background-clip: text; color: transparent; }
     .welcome-start h1 { font-size: clamp(24px, 3vw, 36px); line-height: 1.25;
       letter-spacing: -1px; margin: 0 0 14px; color: #0f172a; }
@@ -261,9 +233,9 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
     .suggestion-chip { display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px;
       max-width: 100%; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff;
       font: inherit; font-size: 13px; text-align: left; color: #475569; cursor: pointer; }
-    .suggestion-chip:hover { border-color: #0f766e; background: #f0fdfa; color: #0f766e; }
+    .suggestion-chip:hover { border-color: #163666; background: #f1f6ff; color: #163666; }
     .suggestion-chip mat-icon { font-size: 16px; width: 16px; height: 16px; flex-shrink: 0; }
-    .conversation-status { color: #475569; background: #f0fdfa; border: 1px solid #ccfbf1;
+    .conversation-status { color: #475569; background: #f1f6ff; border: 1px solid #d5e5fa;
       padding: 12px 16px; border-radius: 12px; font-size: 13px; line-height: 1.6; }
     /* Conversation Turns */
     .turn {
@@ -279,11 +251,11 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       align-items: flex-start;
       gap: 12px;
       max-width: 85%;
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      background: linear-gradient(135deg, #163666 0%, #265db1 100%);
       color: #ffffff;
       padding: 14px 20px;
       border-radius: 20px 20px 6px 20px;
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 6px 16px rgba(22,54,102, 0.2);
     }
     .question-text {
       margin: 0;
@@ -304,9 +276,9 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       color: #ffffff;
     }
     .assistant {
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
+      background: linear-gradient(135deg, #163666 0%, #12305c 100%);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 2px 8px rgba(22,54,102, 0.25);
     }
     .avatar mat-icon {
       font-size: 18px;
@@ -340,7 +312,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 1.2px;
-      color: #0f766e;
+      color: #163666;
     }
     .verified-tag {
       display: inline-flex;
@@ -348,11 +320,11 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       gap: 5px;
       padding: 4px 10px;
       border-radius: 9999px;
-      background: #f0fdf4;
-      color: #16a34a;
+      background: #f1f7ff;
+      color: #087db8;
       font-size: 11.5px;
       font-weight: 600;
-      border: 1px solid #dcfce7;
+      border: 1px solid #e0efff;
     }
     .verified-tag mat-icon {
       font-size: 14px;
@@ -402,7 +374,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       font-size: 17px;
       width: 17px;
       height: 17px;
-      color: #0f766e;
+      color: #163666;
     }
     .sources-count {
       font-size: 11.5px;
@@ -417,7 +389,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       grid-template-columns: 1fr;
       gap: 10px;
     }
-    .source-card {
+    .source-card { text-decoration: none; color: inherit; cursor: pointer;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -437,9 +409,9 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       height: 28px;
       display: grid;
       place-items: center;
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
+      background: #eff6ff;
+      color: #12305c;
+      border: 1px solid #bbd5f6;
       border-radius: 9999px;
       font-size: 11.5px;
       font-weight: 700;
@@ -512,7 +484,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: #f0fdfa;
+      background: #f1f6ff;
       display: grid;
       place-items: center;
     }
@@ -554,7 +526,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       width: 100%;
       padding: 12px 28px max(12px, env(safe-area-inset-bottom));
       border-top: 1px solid #e2e8f0;
-      background: #f8faf9;
+      background: #f6f8fc;
     }
     .composer-container > * { max-width: 800px; margin-left: auto; margin-right: auto; }
     .upload-controls {
@@ -575,7 +547,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
     .upload-btn mat-icon {
       font-size: 17px;
       margin-right: 4px;
-      color: #0f766e;
+      color: #163666;
     }
     .selected-file-chip {
       display: inline-flex;
@@ -583,9 +555,9 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       gap: 6px;
       padding: 4px 10px 4px 12px;
       border-radius: 9999px;
-      background: #f0fdfa;
-      border: 1px solid #ccfbf1;
-      color: #0f766e;
+      background: #f1f6ff;
+      border: 1px solid #d5e5fa;
+      color: #163666;
       font-size: 12px;
       font-weight: 600;
     }
@@ -641,8 +613,8 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .composer-input-wrapper:focus-within {
-      border-color: #0f766e;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12), 0 12px 30px -5px rgba(0, 0, 0, 0.06);
+      border-color: #163666;
+      box-shadow: 0 0 0 3px rgba(22,54,102, 0.12), 0 12px 30px -5px rgba(0, 0, 0, 0.06);
     }
     .composer-input-wrapper textarea {
       width: 100%;
@@ -668,8 +640,8 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       padding-top: 4px;
     }
     .composer-left { display: flex; align-items: center; gap: 10px; }
-    .attach-plus { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #cbd5e1; border-radius: 50%; color: #0f766e; background: #fff; cursor: pointer; }
-    .attach-plus:hover:not(:disabled) { background: #f0fdfa; border-color: #0f766e; }
+    .attach-plus { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #cbd5e1; border-radius: 50%; color: #163666; background: #fff; cursor: pointer; }
+    .attach-plus:hover:not(:disabled) { background: #f1f6ff; border-color: #163666; }
     .attach-plus:disabled { opacity: .5; cursor: default; }
     .attach-plus mat-icon { width: 20px; height: 20px; font-size: 20px; }
     .selected-file-chip { align-self: flex-start; max-width: 100%; margin-bottom: 8px; }
@@ -682,9 +654,9 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       height: 34px !important;
       border-radius: 9999px !important;
       padding: 0 16px !important;
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%) !important;
+      background: linear-gradient(135deg, #163666 0%, #12305c 100%) !important;
       color: #ffffff !important;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2) !important;
+      box-shadow: 0 4px 12px rgba(22,54,102, 0.2) !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 6px !important;
@@ -693,7 +665,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
       transition: all 0.2s ease !important;
     }
     .send-btn:hover:not([disabled]) {
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.3) !important;
+      box-shadow: 0 6px 16px rgba(22,54,102, 0.3) !important;
       transform: translateY(-1px);
     }
     .send-btn mat-icon {
@@ -745,8 +717,7 @@ interface Message { question: string; result?: ChatAnswer; error?: string; }
   `],
 })
 export class ChatComponent implements OnDestroy {
-  readonly files = inject(StudentFilesService);
-  private readonly api = inject(ApiService);
+  readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -760,8 +731,6 @@ export class ChatComponent implements OnDestroy {
   readonly conversationId = signal<string | null>(null);
   readonly messages = signal<Message[]>([]);
   readonly loading = signal(false);
-  readonly selectedFile = this.files.selected;
-  readonly fileError = signal('');
   question = '';
   readonly suggestions = ['Học phí được tính như thế nào?', 'Điều kiện xét học bổng là gì?', 'Cách tính điểm rèn luyện'];
 
@@ -775,7 +744,6 @@ export class ChatComponent implements OnDestroy {
         this.loading.set(false);
         this.messages.set([]);
         this.question = '';
-        this.clearFile();
         this.historyError.set('');
         this.hasPrivateFileHistory.set(false);
         this.conversationId.set(id);
@@ -803,39 +771,17 @@ export class ChatComponent implements OnDestroy {
 
   ngOnDestroy(): void { this.sendRequest?.unsubscribe(); }
 
-  submit(): void { this.ask(this.question, this.selectedFile()); }
+  submit(): void { this.ask(this.question); }
 
-  selectFile(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    this.fileError.set('');
-    if (!file) return;
-    this.selectedFile.set(null);
-    const extension = file.name.split('.').pop()?.toLowerCase();
-    if (!extension || !['pdf', 'docx', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'bmp'].includes(extension)) {
-      this.fileError.set('Chỉ nhận PDF, Word (.docx) hoặc ảnh PNG/JPG/TIFF/BMP. Với .doc, hãy lưu lại thành .docx.');
-      return;
-    }
-    if (file.size > 20 * 1024 * 1024) {
-      this.fileError.set('Tệp không được vượt quá 20 MB.');
-      return;
-    }
-    this.files.upload(file);
-  }
-
-  clearFile(): void { this.selectedFile.set(null); this.fileError.set(''); }
-
-  ask(question: string, file: File | null = null): void {
-    if (file && !this.auth.isStudent()) { this.fileError.set('Student login required for file questions.'); return; }
+  ask(question: string): void {
     const value = question.trim();
-    if (value.length < 2 || this.loading() || this.files.busy() || this.historyLoading() || this.historyError()) return;
+    if (value.length < 2 || this.loading() || this.historyLoading() || this.historyError()) return;
     this.question = '';
     this.messages.update((items) => [...items, { question: value }]);
     const index = this.messages().length - 1;
     this.loading.set(true);
     this.scrollToEnd();
-    const request = file ? this.api.chatWithFile(value, file, this.conversationId()) : this.api.chat(value, this.conversationId());
+    const request = this.api.chat(value, this.conversationId());
     this.sendRequest = request.subscribe({
       next: (result) => {
         this.messages.update((items) => items.map((item, i) => i === index ? { ...item, result } : item));

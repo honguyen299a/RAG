@@ -5,15 +5,21 @@ import { environment } from '../../environments/environment';
 
 export interface Citation { chunk_id: string; document_id: string; document_name: string | null; page_number: number | null; section: string | null; clause: string | null; rank: number; score: number; }
 export interface ChatAnswer { found: boolean; answer: string; citations: Citation[]; answer_id: string; history_id: string | null; conversation_id: string | null; }
-export interface DocumentItem { document_id: string; title: string; type: string; version: string | null; issue_date: string | null; effective_from: string | null; effective_to: string | null; effective_status: string; processing_status: string; issuing_authority: string | null; }
+export interface DocumentItem { created_at: string | null; uploaded_by: string | null; document_id: string; title: string; type: string; version: string | null; issue_date: string | null; effective_from: string | null; effective_to: string | null; effective_status: string; processing_status: string; issuing_authority: string | null; }
 export interface HistoryItem { history_id: string; answer_id: string; question: string; answer: string; created_at: string; conversation_id: string | null; }
 export interface ConversationSummary { conversation_id: string; title: string; updated_at: string; turn_count: number; pinned: boolean; }
 export interface StudentFile { file_id: string; name: string; size: number; created_at: string; }
 export interface ConversationTurn extends HistoryItem { result: ChatAnswer; source_kind: string; }
 
+export interface ReferenceDocument { document_id: string; title: string; type: string; version: string | null; effective_from: string | null; effective_to: string | null; }
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
+  referenceDocuments(): Observable<ReferenceDocument[]> { return this.http.get<ReferenceDocument[]>(`${environment.apiUrl}/reference-documents`); }
+  referenceUrl(id: string, page: number | null = null): string {
+    return `${environment.apiUrl}/reference-documents/${encodeURIComponent(id)}/content` + (page ? `#page=${page}` : '');
+  }
   chat(question: string, conversationId: string | null = null): Observable<ChatAnswer> {
     return this.http.post<ChatAnswer>(`${environment.apiUrl}/chat`, { question, conversation_id: conversationId });
   }

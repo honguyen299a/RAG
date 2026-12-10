@@ -39,7 +39,7 @@ def upload_document(
         effective_to=effective_to, replaces_document_id=replaces_document_id,
         issuing_authority=issuing_authority,
     )
-    document = get_document_service().queue_upload(db, metadata, file.filename or "", content)
+    document = get_document_service().queue_upload(db, metadata, file.filename or "", content, uploaded_by=admin.username)
     background_tasks.add_task(get_document_service().process, document.document_id)
     return {"document_id": document.document_id, "processing_status": "UPLOADED"}
 

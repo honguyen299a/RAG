@@ -19,7 +19,7 @@ function passwordBytes(control: AbstractControl): ValidationErrors | null {
     <section class="wrap">
       <div class="register-card">
         <div class="card-top">
-          <div class="student-mark"><mat-icon>person_add</mat-icon></div>
+          <div class="student-mark"><img class="qnu-logo" src="assets/logoQNU.png" alt=""></div>
           <span class="eyebrow">CỔNG SINH VIÊN</span>
           <h1>Đăng ký sinh viên</h1>
           <p>Tạo tài khoản để lưu lịch sử hỏi đáp và tra cứu nội dung trong PDF hoặc ảnh của bạn.</p>
@@ -29,18 +29,18 @@ function passwordBytes(control: AbstractControl): ValidationErrors | null {
             <mat-label>Tên đăng nhập / Mã sinh viên</mat-label>
             <input matInput formControlName="username" autocomplete="username" maxlength="120" placeholder="Ví dụ: sv20260001">
             <mat-icon matPrefix>badge</mat-icon>
-            <mat-hint>3–120 ký tự: chữ không dấu, số và . _ @ -</mat-hint>
+            <mat-hint>Bạn có thể dùng mã sinh viên để đăng nhập.</mat-hint>
             @if (form.controls.username.invalid && form.controls.username.touched) {
-              <mat-error>Tên đăng nhập cần 3–120 ký tự hợp lệ.</mat-error>
+              <mat-error>Dùng từ 3 đến 120 ký tự. Ví dụ: sv20260001.</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Mật khẩu</mat-label>
             <input matInput type="password" formControlName="password" autocomplete="new-password" maxlength="72">
             <mat-icon matPrefix>lock</mat-icon>
-            <mat-hint>Ít nhất 12 ký tự, tối đa 72 byte UTF-8.</mat-hint>
+            <mat-hint>Đặt mật khẩu có ít nhất 12 ký tự.</mat-hint>
             @if (form.controls.password.invalid && form.controls.password.touched) {
-              <mat-error>Mật khẩu cần ít nhất 12 ký tự và không quá 72 byte.</mat-error>
+              <mat-error>{{ form.controls.password.hasError('passwordBytes') ? 'Mật khẩu quá dài. Vui lòng rút ngắn một chút.' : 'Vui lòng nhập ít nhất 12 ký tự.' }}</mat-error>
             }
           </mat-form-field>
           <mat-form-field appearance="outline">
@@ -68,13 +68,16 @@ function passwordBytes(control: AbstractControl): ValidationErrors | null {
   `,
   styles: [`
     .wrap { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px;
-      background: radial-gradient(ellipse at 50% 15%, rgba(16,185,129,.07), transparent 65%); }
+      background: radial-gradient(ellipse at 50% 15%, rgba(38,93,177,.07), transparent 65%); }
     .register-card { width: min(100%, 470px); background: #fff; border: 1px solid #e2e8f0;
       border-radius: 28px; padding: 36px; box-shadow: 0 20px 40px -15px rgba(0,0,0,.08); }
     .card-top { text-align: center; margin-bottom: 28px; }
-    .student-mark { width: 56px; height: 56px; margin: 0 auto 16px; display: grid; place-items: center;
-      border-radius: 16px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #059669; }
-    .eyebrow { color: #15803d; font-size: 11px; font-weight: 700; letter-spacing: .8px; }
+    .student-mark {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+    }
+    .eyebrow { color: #205498; font-size: 11px; font-weight: 700; letter-spacing: .8px; }
     h1 { font-size: 26px; margin: 12px 0 8px; color: #0f172a; }
     .card-top p { color: #64748b; font-size: 14px; line-height: 1.6; margin: 0; }
     form { display: flex; flex-direction: column; gap: 18px; }
@@ -82,9 +85,9 @@ function passwordBytes(control: AbstractControl): ValidationErrors | null {
     .error-alert { background: #fff1f2; border: 1px solid #fecdd3; color: #be123c;
       padding: 12px; border-radius: 12px; margin: 0; font-size: 13px; }
     .submit-btn { height: 48px; border-radius: 14px; }
-    .submit-btn:not(:disabled) { background: #0f766e; color: #fff; }
+    .submit-btn:not(:disabled) { background: #163666; color: #fff; }
     .login-link { border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 14px; color: #64748b; }
-    a { color: #0f766e; font-weight: 600; text-decoration: none; }
+    a { color: #163666; font-weight: 600; text-decoration: none; }
     a:hover { text-decoration: underline; }
     .back-link { display: block; text-align: center; font-size: 13px; color: #64748b; }
     @media (max-width: 500px) { .register-card { padding: 28px 20px; border-radius: 20px; } }
@@ -117,7 +120,7 @@ export class StudentRegisterComponent {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.error.set(err.status === 0
-          ? 'Không kết nối được máy chủ. Vui lòng kiểm tra backend đang chạy tại cổng 8000 rồi thử lại.'
+          ? 'Chưa thể kết nối. Bạn vui lòng thử lại sau.'
           : err.error?.message || (err.status === 422
           ? 'Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.'
           : 'Chưa tạo được tài khoản. Vui lòng thử lại sau.'));

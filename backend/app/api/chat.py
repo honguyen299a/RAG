@@ -34,7 +34,7 @@ def load_conversation(db: Session, user: User | None, conversation_id: str | Non
     return rows
 
 
-@router.post("/chat/file", response_model=ChatResponse)
+# Personal file uploads are no longer exposed.
 async def chat_with_file(
     request: Request,
     question: str = Form(..., min_length=2, max_length=2000),

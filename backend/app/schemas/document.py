@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -29,6 +30,7 @@ class DocumentPatch(BaseModel):
     """Các metadata được phép thay đổi từng phần."""
 
     title: str | None = Field(default=None, min_length=1, max_length=500)
+    effective_status: Literal["ACTIVE", "EXPIRED"] | None = None
     version: str | None = Field(default=None, max_length=100)
     issue_date: date | None = None
     effective_from: date | None = None
@@ -59,5 +61,6 @@ class DocumentResponse(BaseModel):
     replaces_document_id: str | None
     issuing_authority: str | None
     created_at: datetime | None
+    uploaded_by: str | None = None
 
     model_config = {"from_attributes": True}

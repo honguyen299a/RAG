@@ -4,7 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from './core/auth.service';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { ChatHistoryService } from './core/chat-history.service';
 import { ConversationSummary } from './core/api.service';
 
@@ -13,6 +15,9 @@ import { ConversationSummary } from './core/api.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, MatMenuModule],
   template: `
+    @if (landingPage()) {
+      <router-outlet />
+    } @else {
     <div class="app-layout">
       <!-- Mobile Top Bar (only visible on small screens) -->
       <header class="mobile-topbar">
@@ -20,8 +25,11 @@ import { ConversationSummary } from './core/api.service';
           <mat-icon>{{ isMobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
         </button>
         <a class="mobile-brand" routerLink="/chat" (click)="closeMobileMenu()">
-          <span class="mobile-brand-mark"><mat-icon>school</mat-icon></span>
-          <strong>Quy chế Sinh viên</strong>
+          <span class="mobile-brand-mark"><img class="qnu-logo" src="assets/logoQNU.png" alt=""></span>
+          <span class="brand-text">
+            <strong>Trường Đại học Quy Nhơn</strong>
+            <small>Hỏi đáp quy chế sinh viên</small>
+          </span>
         </a>
         <span class="mobile-status-dot" title="Hệ thống trực tuyến"></span>
       </header>
@@ -36,12 +44,10 @@ import { ConversationSummary } from './core/api.service';
         <!-- Sidebar Brand Header -->
         <div class="sidebar-header">
           <a class="brand" routerLink="/chat" (click)="closeMobileMenu()" aria-label="Trang chủ hỏi đáp">
-            <div class="brand-mark">
-              <mat-icon>school</mat-icon>
-            </div>
+            <div class="brand-mark"><img class="qnu-logo" src="assets/logoQNU.png" alt=""></div>
             <div class="brand-text">
-              <strong>Quy chế Sinh viên</strong>
-              <small>Trường Đại học Quy Nhơn</small>
+              <strong>Trường Đại học Quy Nhơn</strong>
+              <small>Hỏi đáp quy chế sinh viên</small>
             </div>
           </a>
         </div>
@@ -63,6 +69,10 @@ import { ConversationSummary } from './core/api.service';
             }
 
             @if (auth.isAdmin()) {
+              <a routerLink="/admin/upload" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
+                <mat-icon class="nav-icon">upload_file</mat-icon>
+                <span>Tải tài liệu lên</span>
+              </a>
               <a routerLink="/admin/manage" routerLinkActive="active" class="nav-item" (click)="closeMobileMenu()">
                 <mat-icon class="nav-icon">folder_shared</mat-icon>
                 <span>Quản lý tài liệu</span>
@@ -150,6 +160,7 @@ import { ConversationSummary } from './core/api.service';
         </main>
       </div>
     </div>
+    }
   `,
   styles: [`
     .recent-chats { margin-top: 20px; }
@@ -158,18 +169,18 @@ import { ConversationSummary } from './core/api.service';
     .small-action { border:0; background:transparent; color:#64748b; cursor:pointer; padding:5px; }
     .small-action mat-icon { font-size:18px; width:18px; height:18px; }
     .new-chat-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-      padding: 11px; border: 1px solid #99f6e4; border-radius: 12px; background: #f0fdfa; color: #0f766e;
+      padding: 11px; border: 1px solid #b6d7fa; border-radius: 12px; background: #f1f6ff; color: #163666;
       font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .recent-chat { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 10px;
       text-decoration: none; color: #475569; margin: 3px 0; }
-    .recent-chat:hover, .recent-chat.selected { background: #f0fdfa; color: #0f766e; }
+    .recent-chat:hover, .recent-chat.selected { background: #f1f6ff; color: #163666; }
     .recent-chat > mat-icon { font-size: 18px; flex-shrink: 0; }
     .recent-chat > span { min-width: 0; }
     .recent-chat strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       font-size: 12.5px; font-weight: 600; }
     .recent-chat small { display: block; color: #64748b; font-size: 11px; margin-top: 4px; }
     .history-note { font-size: 12px; line-height: 1.6; color: #64748b; padding: 0 10px; }
-    .history-retry { color: #0f766e; background: transparent; border: 0; cursor: pointer; padding: 8px 10px; }
+    .history-retry { color: #163666; background: transparent; border: 0; cursor: pointer; padding: 8px 10px; }
     :host {
       display: block;
       min-height: 100vh;
@@ -188,7 +199,7 @@ import { ConversationSummary } from './core/api.service';
       height: 100vh;
       position: sticky;
       top: 0;
-      background: #ffffff;
+      background: #cde9fc;
       border-right: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
@@ -199,14 +210,17 @@ import { ConversationSummary } from './core/api.service';
     }
 
     /* Sidebar Header */
+    .sidebar-header, .mobile-topbar {
+      background: #103e83;
+    }
     .sidebar-header {
-      padding: 24px 20px 20px;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 18px 9px;
+      border-bottom: 1px solid #134e93;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 7px;
       text-decoration: none;
       color: inherit;
       transition: opacity 0.15s ease;
@@ -215,36 +229,31 @@ import { ConversationSummary } from './core/api.service';
       opacity: 0.9;
     }
     .brand-mark {
-      width: 44px;
-      height: 44px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
-      color: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
     }
-    .brand-mark mat-icon {
-      font-size: 24px;
-      width: 24px;
-      height: 24px;
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+      container-type: inline-size;
+      font-family: "Segoe UI", Arial, sans-serif;
     }
     .brand-text strong {
       display: block;
-      font-size: 15px;
+      font-size: clamp(12px, 7cqi, 16px);
       font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.3px;
-      line-height: 1.25;
+      color: #ff5252;
+      white-space: nowrap;
+      line-height: 1.35;
     }
     .brand-text small {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
-      color: #64748b;
-      margin-top: 2px;
+      color: #deedff;
+      line-height: 1.4;
+      margin-top: 4px;
     }
 
     /* Sidebar Content & Vertical Nav */
@@ -295,17 +304,17 @@ import { ConversationSummary } from './core/api.service';
       border-color: #f1f5f9;
     }
     .nav-item:hover .nav-icon {
-      color: #0f766e;
+      color: #163666;
     }
     .nav-item.active {
-      background: #f0fdfa;
-      color: #0f766e;
-      border-color: #ccfbf1;
+      background: #f1f6ff;
+      color: #163666;
+      border-color: #d5e5fa;
       font-weight: 700;
-      box-shadow: 0 1px 3px rgba(15, 118, 110, 0.06);
+      box-shadow: 0 1px 3px rgba(22,54,102, 0.06);
     }
     .nav-item.active .nav-icon {
-      color: #0f766e;
+      color: #163666;
     }
 
     /* Sidebar Footer */
@@ -330,7 +339,7 @@ import { ConversationSummary } from './core/api.service';
     .status-text {
       font-size: 12px;
       font-weight: 700;
-      color: #065f46;
+      color: #163666;
     }
     .status-sub {
       display: block;
@@ -343,7 +352,7 @@ import { ConversationSummary } from './core/api.service';
       position: relative;
       width: 8px;
       height: 8px;
-      background: #10b981;
+      background: #087db8;
       border-radius: 50%;
       flex-shrink: 0;
     }
@@ -355,7 +364,7 @@ import { ConversationSummary } from './core/api.service';
       right: -3px;
       bottom: -3px;
       border-radius: 50%;
-      background: rgba(16, 185, 129, 0.4);
+      background: rgba(38,93,177, 0.4);
       animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
     }
     @keyframes pulse-ring {
@@ -384,12 +393,12 @@ import { ConversationSummary } from './core/api.service';
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      background: #f0fdfa;
-      color: #0f766e;
+      background: #f1f6ff;
+      color: #163666;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      border: 1px solid #ccfbf1;
+      border: 1px solid #d5e5fa;
     }
     .user-avatar mat-icon {
       font-size: 18px;
@@ -438,7 +447,7 @@ import { ConversationSummary } from './core/api.service';
       display: flex;
       flex-direction: column;
       min-height: 100vh;
-      background: #f8faf9;
+      background: #f6f8fc;
     }
     .app-main {
       flex: 1;
@@ -466,9 +475,7 @@ import { ConversationSummary } from './core/api.service';
         position: sticky;
         top: 0;
         z-index: 40;
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        color: white;
         border-bottom: 1px solid #e2e8f0;
         align-items: center;
         justify-content: space-between;
@@ -476,34 +483,25 @@ import { ConversationSummary } from './core/api.service';
       }
       .mobile-brand {
         display: flex;
+        flex: 1;
+        min-width: 0;
         align-items: center;
         gap: 10px;
         text-decoration: none;
         color: #0f172a;
       }
       .mobile-brand-mark {
-        width: 34px;
-        height: 34px;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
-        color: #ffffff;
-        border-radius: 9px;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
       }
-      .mobile-brand-mark mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-      }
-      .mobile-brand strong {
-        font-size: 15px;
-      }
+      .mobile-topbar .menu-toggle-btn { color: white; }
       .mobile-status-dot {
         width: 8px;
         height: 8px;
-        background: #10b981;
+        background: #087db8;
         border-radius: 50%;
-        box-shadow: 0 0 0 3px #dcfce7;
+        box-shadow: 0 0 0 3px #e0efff;
       }
 
       /* Sliding Drawer Sidebar on Mobile */
@@ -536,6 +534,13 @@ export class AppComponent {
   readonly auth = inject(AuthService);
   readonly chatHistory = inject(ChatHistoryService);
   private readonly router = inject(Router);
+  readonly landingPage = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects.split(/[?#]/)[0] === '/'),
+    ),
+    { initialValue: this.router.url.split(/[?#]/)[0] === '/' },
+  );
   readonly isMobileMenuOpen = signal(false);
 
   deleteConversation(item: ConversationSummary): void {

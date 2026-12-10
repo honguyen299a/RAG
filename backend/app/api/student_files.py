@@ -33,7 +33,7 @@ def list_files(db: Session = Depends(get_db), user: User = Depends(get_current_s
     return [metadata(row) for row in rows]
 
 
-@router.post("", status_code=201)
+# Personal file uploads are no longer exposed.
 async def upload_file(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(get_current_student)):
     settings = get_settings()
     content = await file.read(settings.max_upload_size_bytes + 1)
